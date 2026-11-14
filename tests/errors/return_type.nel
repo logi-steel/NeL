@@ -1,0 +1,2 @@
+// expect: functions don't declare a return type
+fnc num? f () { }

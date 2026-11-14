@@ -1,0 +1,2 @@
+// expect: unknown type `int?`
+fnc f (int? a) { }

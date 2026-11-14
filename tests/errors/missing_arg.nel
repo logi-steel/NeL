@@ -1,0 +1,3 @@
+// expect: missing argument `b`
+fnc f (num? a, num? b) { }
+f(1)

@@ -1,0 +1,19 @@
+total 10
+first neg -2
+a x{ b 3 c {literal}
+multi
+line 2
+7 odd? true
+3
+2
+1
+k 1
+k 3
+keys 2
+1=p
+2=q
+tag=t
+ABC
+paren call ok
+x 3 512 -4
+1 42

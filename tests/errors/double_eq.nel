@@ -1,0 +1,2 @@
+// expect: `==` is not an operator in NeL
+if 1 == 1 { }

@@ -1,0 +1,55 @@
+// continue jumping over a local declared later in the loop body
+total := 0
+for i := 1 to 6 {
+    if i % 2 = 0 { continue }
+    sq := i * i
+    if sq > 20 { break }
+    total =: total + sq
+}
+println::("total {total}")
+
+// retrn in the middle of a block
+fnc first_neg (t) {
+    for v in t {
+        if v < 0 { retrn v }
+    }
+    retrn nil
+    println::("never")
+}
+println::("first neg {first_neg({3, -2, -5})}")
+
+// nested strings and braces in interpolation
+name := "x"
+println::("a {name .. "\{"} b {#"abc"} c \{literal\}")
+println::("multi
+line {1 + 1}")
+
+// mutual recursion: fnc is visible in the whole block
+fnc is_even (n) { if n = 0 { retrn true } retrn is_odd(n - 1) }
+fnc is_odd (n) { if n = 0 { retrn false } retrn is_even(n - 1) }
+println::("7 odd? {is_odd(7)}")
+
+// countdown with step, while with continue
+for i := 3 to 1 step -1 { println::("{i}") }
+k := 0
+while k < 5 {
+    k =: k + 1
+    if k = 2 { continue }
+    if k = 4 { break }
+    println::("k {k}")
+}
+// pairs passes through like in Lua: one var gets the key
+cnt := 0
+for key, _v in pairs({ a := 1, b := 2 }) { cnt =: cnt + 1 }
+println::("keys {cnt}")
+// mixed table: list first, then named fields
+mixed := { "p", "q", tag := "t" }
+for k2, v in mixed { println::("{k2}={v}") }
+// method on string literal, paren statement
+println::(("abc"):upper())
+f := print
+(f)("paren call ok")
+x := - -3
+println::("x {x} {math.floor(2 ^ 3 ^ 2)} {math.floor(-2 ^ 2)}")
+t := { ["end"] := 1, nested := { deep := { v := 42 } } }
+println::("{t["end"]} {t.nested.deep.v}")

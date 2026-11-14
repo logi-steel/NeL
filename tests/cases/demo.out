@@ -1,0 +1,15 @@
+NeL 0.1 demo
+-- round 1 --
+rat is down
+-- round 2 --
+drone is down
+-- round 3 --
+guard is down
+1: knife
+2: phone
+raw string, no {interpolation} here
+alive: 0, damage x2: 8
+beep
+beep
+n is four
+n ended at -2

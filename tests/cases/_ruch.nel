@@ -1,0 +1,17 @@
+// ruch.nel: nothing here runs, only the shares are taken
+println::("this line must never run")
+
+share skok {
+    if gracz.na_ziemi {
+        gracz.vy =: -300
+        gracz.na_ziemi =: false
+    }
+}
+
+share pomin_martwych (cel) {
+    if cel.hp <= 0 { continue }
+}
+
+share podwoj (num? x) {
+    wynik =: x * 2
+}

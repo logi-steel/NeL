@@ -1,0 +1,2 @@
+// expect: there is no share named `skok`
+borrow skok

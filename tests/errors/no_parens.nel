@@ -1,0 +1,2 @@
+// expect: calls need parentheses
+print "x"

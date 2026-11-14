@@ -1,0 +1,32 @@
+// shadowing in nested blocks is fine, same block is not
+x := 1
+{
+    x := 2
+    println::("inner {x}")
+}
+println::("outer {x}")
+x =: x + 10
+println::("changed {x}")
+
+fnc counter () {
+    n := 0
+    retrn fnc () {
+        n =: n + 1
+        retrn n
+    }
+}
+c := counter()
+c()
+c()
+println::("counter {c()}")
+
+gbl G_NEL := "global"
+fnc read_global () { retrn G_NEL }
+println::(read_global())
+
+// typed params with the right values
+fnc area (num? w, num? h) { retrn w * h }
+println::("area {area(3, 4)}")
+fnc greet (string? who, extra) { retrn "hi " .. who .. (extra or "") }
+println::(greet("alex"))
+println::(greet("alex", "!"))

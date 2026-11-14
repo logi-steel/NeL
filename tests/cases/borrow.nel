@@ -1,0 +1,25 @@
+gracz := { na_ziemi := true, vy := 0 }
+borrow _ruch.skok
+println::("vy {gracz.vy}")
+
+wrogowie := { { hp := 0, name := "a" }, { hp := 5, name := "b" }, { hp := -1, name := "c" }, { hp := 3, name := "d" } }
+for w in wrogowie {
+    borrow _ruch.pomin_martwych(w)
+    println::("żyje {w.name}")
+}
+
+wynik := 0
+borrow _ruch.podwoj(21)
+println::("wynik {wynik}")
+
+// local share, defined below its use
+for i := 1 to 5 {
+    borrow nieparzyste(i)
+    println::("nieparzysta {i}")
+    if i = 3 { break }
+}
+
+share nieparzyste (n) {
+    if n % 2 = 0 { continue }
+}
+println::("koniec, linia 24")

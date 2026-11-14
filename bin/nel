@@ -1,0 +1,12 @@
+#!/usr/bin/env lua
+-- Development launcher: runs the compiler straight from src/.
+local dir = (arg and arg[0] and arg[0]:match("^(.*)[/\\]")) or "."
+local user_path = package.path
+package.path = dir .. "/../src/?.lua;" .. dir .. "/../src/?/init.lua;" .. package.path
+local cli = require("nel.cli")
+package.path = user_path -- don't leak the compiler's folders into the program
+local args = {}
+for i = 1, #arg do args[i] = arg[i] end
+local result = cli.main(args)
+if type(result) == "function" then return result() end
+os.exit(result)

@@ -1,0 +1,3 @@
+// expect: `continue` outside of a loop
+share s { continue }
+borrow s

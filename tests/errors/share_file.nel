@@ -1,0 +1,2 @@
+// expect: nope.nel` to borrow from
+borrow nope.skok

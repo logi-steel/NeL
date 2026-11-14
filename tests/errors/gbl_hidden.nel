@@ -1,0 +1,3 @@
+// expect: would be hidden by the local
+x := 1
+gbl x := 2

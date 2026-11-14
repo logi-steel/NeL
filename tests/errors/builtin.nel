@@ -1,0 +1,2 @@
+// expect: unknown built-in `printf::`
+printf::("x")

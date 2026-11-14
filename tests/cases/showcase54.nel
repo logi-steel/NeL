@@ -1,0 +1,1293 @@
+// only: 5.4
+/*
+    LUA 5.4 ADVANCED STANDARD LIBRARY SHOWCASE, przepisany na NeL
+*/
+
+// 0. GLOBAL HELPERS
+
+unpack := table.unpack
+
+fnc banner (text) {
+    print(("\n%s\n%s\n%s"):format(
+        string.rep("=", 60),
+        text,
+        string.rep("=", 60)
+    ))
+}
+
+fnc dump (value, depth, seen) {
+    depth =: depth or 0
+    seen =: seen or {}
+
+    prefix := string.rep("  ", depth)
+
+    if type(value) != "table" {
+        print(prefix .. tostring(value))
+        retrn
+    }
+
+    if seen[value] {
+        print(prefix .. "<recursive table>")
+        retrn
+    }
+
+    seen[value] =: true
+
+    print(prefix .. '{')
+
+    for k, v in pairs(value) {
+        io.write(prefix .. "  [" .. tostring(k) .. "] = ")
+
+        if type(v) = "table" {
+            print()
+            dump(v, depth + 1, seen)
+        } else {
+            print(tostring(v))
+        }
+    }
+
+    print(prefix .. '}')
+}
+
+// 1. BASIC GLOBAL FUNCTIONS
+
+banner("GLOBAL FUNCTIONS")
+
+print("type:", type(123))
+print("tostring:", tostring(123))
+print("tonumber:", tonumber("123.45"))
+
+print("select('#', ...):", select("#", 10, 20, 30))
+
+a, b, c := 10, 20, 30
+
+print("select(2, ...):", select(2, a, b, c))
+
+print("rawlen:", rawlen({ 1, 2, 3, 4 }))
+
+print("rawequal:", rawequal(10, 10))
+
+raw_table := {}
+rawset(raw_table, "hello", "world")
+
+print("rawget:", rawget(raw_table, "hello"))
+
+x := assert(tonumber("123"), "conversion failed")
+print("assert:", x)
+
+ok, result := pcall(fnc () {
+    retrn 10 / 2
+})
+
+print("pcall:", ok, result)
+
+ok2, err2 := pcall(fnc () {
+    error("intentional error")
+})
+
+print("pcall error:", ok2, err2)
+
+fnc traceback_handler (err) {
+    retrn debug.traceback("ERROR: " .. tostring(err))
+}
+
+ok3, err3 := xpcall(fnc () {
+    error("xpcall demonstration")
+}, traceback_handler)
+
+print("xpcall:", ok3)
+print(err3)
+
+// 2. TABLES
+
+banner("TABLE LIBRARY")
+
+tasks := {
+    "compile",
+    "test",
+    "package",
+}
+
+table.insert(tasks, "deploy")
+
+print("After insert:")
+for i, task in ipairs(tasks) {
+    print(i, task)
+}
+
+table.remove(tasks, 2)
+
+table.sort(tasks)
+
+print("\nAfter remove + sort:")
+
+for i, task in ipairs(tasks) {
+    print(i, task)
+}
+
+table.insert(tasks, 2, "lint")
+
+print("\nIndex 2:", table.concat(tasks, " -> "))
+
+copied := table.move(
+    tasks,
+    1,
+    #tasks,
+    1,
+    {}
+)
+
+print("\nMoved table:")
+print(table.concat(copied, ", "))
+
+packed := table.pack("Lua", 5, 4, nil, "rocks")
+
+print("\nPacked:")
+print("n =", packed.n)
+
+for i := 1 to packed.n {
+    print(i, tostring(packed[i]))
+}
+
+u1, u2, u3 := table.unpack({ 100, 200, 300 })
+
+print("\nUnpacked:", u1, u2, u3)
+
+// 3. METATABLE / OBJECT SYSTEM
+
+banner("METATABLES")
+
+Vector := {}
+Vector.__index =: Vector
+
+fnc Vector.new (x, y) {
+    retrn setmetatable({
+        x := x,
+        y := y
+    }, Vector)
+}
+
+fnc Vector:__tostring () {
+    retrn ("Vector(%g, %g)"):format(self.x, self.y)
+}
+
+fnc Vector.__add (a, b) {
+    retrn Vector.new(
+        a.x + b.x,
+        a.y + b.y
+    )
+}
+
+fnc Vector.__sub (a, b) {
+    retrn Vector.new(
+        a.x - b.x,
+        a.y - b.y
+    )
+}
+
+fnc Vector.__mul (a, b) {
+    if type(a) = "number" {
+        retrn Vector.new(
+            a * b.x,
+            a * b.y
+        )
+    }
+
+    if type(b) = "number" {
+        retrn Vector.new(
+            a.x * b,
+            a.y * b
+        )
+    }
+
+    error("Vector multiplication requires a number")
+}
+
+fnc Vector.__eq (a, b) {
+    retrn a.x = b.x and a.y = b.y
+}
+
+fnc Vector.__len (v) {
+    retrn math.sqrt(v.x * v.x + v.y * v.y)
+}
+
+v1 := Vector.new(10, 20)
+v2 := Vector.new(5, 7)
+
+print("v1:", v1)
+print("v2:", v2)
+print("v1 + v2:", v1 + v2)
+print("v1 - v2:", v1 - v2)
+print("v1 * 2:", v1 * 2)
+print("|v1|:", #v1)
+
+print(
+    "v1 == v2:",
+    v1 = v2
+)
+
+print(
+    "metatable:",
+    getmetatable(v1) = Vector
+)
+
+// 4. STRING LIBRARY
+
+banner("STRING LIBRARY")
+
+text := "   Lua 5.4 is fucking powerful   "
+
+print("len:", #text)
+print("lower:", string.lower(text))
+print("upper:", string.upper(text))
+print("reverse:", string.reverse(text))
+print("sub:", string.sub(text, 4, 12))
+
+print(
+    "byte:",
+    string.byte("ABC", 1, 3)
+)
+
+print(
+    "char:",
+    string.char(76, 117, 97)
+)
+
+formatted := string.format(
+    "Name=%s | HP=%d | Speed=%.2f",
+    "Player",
+    100,
+    4.25
+)
+
+print(formatted)
+
+found_start, found_end := string.find(
+    "hello Lua world",
+    "Lua"
+)
+
+print(
+    "find:",
+    found_start,
+    found_end
+)
+
+print(
+    "match:",
+    string.match(
+        "user:Alex",
+        "user:(%w+)"
+    )
+)
+
+replaced, count := string.gsub(
+    "Lua Lua Lua",
+    "Lua",
+    "OXEL"
+)
+
+print("gsub:", replaced, count)
+
+for word in string.gmatch(
+    "Lua Python Rust OXEL",
+    "%a+"
+) {
+    print("word:", word)
+}
+
+print(
+    "rep:",
+    string.rep("=", 10)
+)
+
+// 5. STRING PACKING
+
+banner("STRING PACK / UNPACK")
+
+binary := string.pack(
+    "<I4 f",
+    123456,
+    3.14159
+)
+
+print(
+    "binary length:",
+    #binary
+)
+
+number, pi := string.unpack(
+    "<I4 f",
+    binary
+)
+
+print(
+    "unpacked:",
+    number,
+    pi
+)
+
+print(
+    "packsize:",
+    string.packsize("<I4 f")
+)
+
+// 6. MATH
+
+banner("MATH LIBRARY")
+
+print("abs:", math.abs(-42))
+print("acos:", math.acos(0))
+print("asin:", math.asin(1))
+print("atan:", math.atan(1))
+print("ceil:", math.ceil(4.2))
+print("cos:", math.cos(0))
+print("deg:", math.deg(math.pi))
+print("exp:", math.exp(1))
+print("floor:", math.floor(4.9))
+print("log:", math.log(10))
+print("max:", math.max(1, 10, 3))
+print("min:", math.min(1, 10, 3))
+print("modf:", math.modf(12.34))
+print("rad:", math.rad(180))
+print("sin:", math.sin(math.pi / 2))
+print("sqrt:", math.sqrt(144))
+print("tan:", math.tan(0))
+
+print(
+    "ultimately useful:",
+    math.fmod(10, 3)
+)
+
+math.randomseed(os.time())
+
+print(
+    "random:",
+    math.random()
+)
+
+print(
+    "random 1..100:",
+    math.random(1, 100)
+)
+
+// 7. INTEGER RANDOM GENERATOR
+
+r1, r2 := math.random(1, 100)
+
+print(
+    "random interval:",
+    r1,
+    r2
+)
+
+// 8. UTF-8
+
+banner("UTF-8")
+
+utf_text := "Zażółć gęślą jaźń"
+
+print(
+    "UTF-8 length:",
+    utf8.len(utf_text)
+)
+
+print(
+    "UTF-8 offset:",
+    utf8.offset(utf_text, 2)
+)
+
+print(
+    "UTF-8 char:",
+    utf8.char(0x1F600)
+)
+
+for position, codepoint in utf8.codes(utf_text) {
+    print(
+        position,
+        string.format(
+            "U+%04X",
+            codepoint
+        )
+    )
+}
+
+print(
+    "codepoint count:",
+    utf8.len(utf_text)
+)
+
+// 9. COROUTINES
+
+banner("COROUTINES")
+
+fnc worker () {
+    for i := 1 to 5 {
+        print("worker:", i)
+
+        coroutine.yield(
+            "worker yielded " .. i
+        )
+    }
+
+    retrn "worker finished"
+}
+
+co := coroutine.create(worker)
+
+print(
+    "status:",
+    coroutine.status(co)
+)
+
+while coroutine.status(co) != "dead" {
+    ok, value := coroutine.resume(co)
+
+    print(
+        "resume:",
+        ok,
+        value
+    )
+}
+
+print(
+    "final status:",
+    coroutine.status(co)
+)
+
+// 10. COROUTINE WRAPPER
+
+fnc generator () {
+    for i := 1 to 3 {
+        coroutine.yield(i * i)
+    }
+}
+
+wrapped := coroutine.wrap(generator)
+
+print(
+    "wrapped:",
+    wrapped(),
+    wrapped(),
+    wrapped()
+)
+
+// 11. COROUTINE RUNNING
+
+fnc running_demo () {
+    co_running := coroutine.running()
+
+    print(
+        "currently running coroutine:",
+        co_running
+    )
+}
+
+running_demo()
+
+// 12. IO
+
+banner("IO LIBRARY")
+
+filename := "lua54_demo.tmp"
+
+file := assert(
+    io.open(filename, "w")
+)
+
+file:write("Lua 5.4\n")
+file:write("Standard library test\n")
+file:flush()
+file:close()
+
+reader := assert(
+    io.open(filename, "r")
+)
+
+print(
+    "read all:",
+    reader:read("*a")
+)
+
+reader:close()
+
+append := assert(
+    io.open(filename, "a")
+)
+
+append:write("APPENDED\n")
+append:close()
+
+reader2 := assert(
+    io.open(filename, "r")
+)
+
+for line in reader2:lines() {
+    print("line:", line)
+}
+
+reader2:close()
+
+// 13. IO TYPE / SEEK / SETVBUF
+
+f := assert(io.open(filename, "r"))
+
+print(
+    "file type:",
+    io.type(f)
+)
+
+print(
+    "position:",
+    f:seek()
+)
+
+f:seek("set", 0)
+
+print(
+    "position after seek:",
+    f:seek()
+)
+
+f:setvbuf("full", 4096)
+
+f:close()
+
+// 14. OS
+
+banner("OS LIBRARY")
+
+print("clock:", os.clock())
+print("date:", os.date("%Y-%m-%d %H:%M:%S"))
+print("time:", os.time())
+print("difftime:", os.difftime(os.time(), os.time() - 10))
+
+print(
+    "timezone:",
+    os.date("%z")
+)
+
+tmp := os.tmpname()
+
+print(
+    "temporary name:",
+    tmp
+)
+
+// 15. OS ENVIRONMENT
+
+path := os.getenv("PATH")
+
+print(
+    "PATH exists:",
+    path != nil
+)
+
+// 16. EXEC
+
+command := os.execute(
+    "echo Lua 5.4 command execution"
+)
+
+print(
+    "os.execute result:",
+    command
+)
+
+// 17. DEBUG LIBRARY
+
+banner("DEBUG LIBRARY")
+
+fnc debug_target () {
+    secret := 12345
+
+    fnc nested () {
+        info := debug.getinfo(
+            1,
+            "nSluf"
+        )
+
+        print("source:", info.source)
+        print("line:", info.currentline)
+        print("name:", info.name)
+
+        name, value := debug.getlocal(
+            2,
+            1
+        )
+
+        print(
+            "local from parent:",
+            name,
+            value
+        )
+
+        debug.setlocal(
+            2,
+            1,
+            99999
+        )
+    }
+
+    nested()
+
+    print(
+        "modified secret:",
+        secret
+    )
+}
+
+debug_target()
+
+print(
+    "metatable via debug:",
+    debug.getmetatable(v1) = Vector
+)
+
+debug.setmetatable(
+    {},
+    {
+        __tostring := fnc () {
+            retrn "CUSTOM TABLE"
+        }
+    }
+)
+
+// 18. DEBUG HOOK
+
+instruction_count := 0
+
+fnc hook (event) {
+    if event = "count" {
+        instruction_count =:
+            instruction_count + 1
+    }
+}
+
+debug.sethook(
+    hook,
+    "",
+    100
+)
+
+loop_sum := 0
+
+for i := 1 to 1000 {
+    loop_sum =: loop_sum + i
+}
+
+debug.sethook()
+
+print(
+    "hook count:",
+    instruction_count
+)
+
+// 19. COLLECTGARBAGE
+
+banner("GARBAGE COLLECTOR")
+
+print(
+    "GC count:",
+    collectgarbage("count")
+)
+
+garbage := {}
+
+for i := 1 to 10000 {
+    garbage[i] =: {
+        index := i,
+        data := string.rep("x", 20)
+    }
+}
+
+garbage =: nil
+
+collectgarbage("collect")
+
+print(
+    "GC count after collection:",
+    collectgarbage("count")
+)
+
+// 20. LOAD
+
+banner("DYNAMIC CODE")
+
+source := '
+    return function(a, b)
+        return a * b + 10
+    end
+'
+
+chunk := assert(
+    load(source, "dynamic_chunk", "t", _ENV)
+)
+
+dynamic_function := chunk()
+
+print(
+    "dynamic function:",
+    dynamic_function(5, 6)
+)
+
+// 21. LOAD WITH CUSTOM ENVIRONMENT
+
+sandbox := {
+    value := 100
+}
+
+sandbox_code := '
+    return value * 5
+'
+
+sandbox_chunk := assert(
+    load(
+        sandbox_code,
+        "sandbox",
+        "t",
+        sandbox
+    )
+)
+
+print(
+    "sandbox result:",
+    sandbox_chunk()
+)
+
+// 22. LOADFILE
+
+dynamic_filename :=
+    "lua_dynamic_file.tmp"
+
+{
+    f := assert(
+        io.open(dynamic_filename, "w")
+    )
+
+    f:write('
+        return 123 * 456
+    ')
+
+    f:close()
+}
+
+loaded_file := assert(
+    loadfile(dynamic_filename)
+)
+
+print(
+    "loadfile result:",
+    loaded_file()
+)
+
+// 23. DOFILE
+
+{
+    f := assert(
+        io.open("lua_dofile.tmp", "w")
+    )
+
+    f:write('
+        print("Hello from dofile")
+        return 777
+    ')
+
+    f:close()
+}
+
+dofile_result :=
+    dofile("lua_dofile.tmp")
+
+print(
+    "dofile returned:",
+    dofile_result
+)
+
+// 24. PACKAGE
+
+banner("PACKAGE SYSTEM")
+
+print(
+    "package.path:",
+    package.path
+)
+
+print(
+    "package.cpath:",
+    package.cpath
+)
+
+print(
+    "package.config:",
+    package.config
+)
+
+print(
+    "package.searchpath:",
+    package.searchpath(
+        "math",
+        package.path
+    )
+)
+
+// 25. REQUIRE
+
+math_module := require("math")
+
+print(
+    "require('math').sqrt:",
+    math_module.sqrt(81)
+)
+
+// 26. ITERATORS
+
+banner("ITERATORS")
+
+data := {
+    alpha := 10,
+    beta := 20,
+    gamma := 30
+}
+
+for key, value in pairs(data) {
+    print(key, value)
+}
+
+list := {
+    "one",
+    "two",
+    "three"
+}
+
+for index, value in ipairs(list) {
+    print(index, value)
+}
+
+// 27. NEXT
+
+key, value := next(data)
+
+while key != nil {
+    print(
+        "next:",
+        key,
+        value
+    )
+
+    key, value =: next(data, key)
+}
+
+// 28. CUSTOM ITERATOR
+
+fnc range (start, finish, step) {
+    step =: step or 1
+
+    current := start - step
+
+    retrn fnc () {
+        current =: current + step
+
+        if
+            (step > 0 and current <= finish)
+            or
+            (step < 0 and current >= finish)
+        {
+            retrn current
+        }
+    }
+}
+
+for i in range(10, 20, 2) {
+    print("range:", i)
+}
+
+// 29. CLOSURES
+
+banner("CLOSURES")
+
+fnc counter () {
+    value := 0
+
+    retrn fnc () {
+        value =: value + 1
+        retrn value
+    }
+}
+
+count_a := counter()
+count_b := counter()
+
+print(
+    count_a(),
+    count_a(),
+    count_a()
+)
+
+print(
+    count_b(),
+    count_b()
+)
+
+// 30. __CALL METAMETHOD
+
+Callable := {}
+
+Callable.__call =: fnc (self, x) {
+    retrn x * self.multiplier
+}
+
+doubler := setmetatable(
+    {
+        multiplier := 2
+    },
+    Callable
+)
+
+print(
+    "callable object:",
+    doubler(21)
+)
+
+// 31. __INDEX
+
+defaults := {
+    hp := 100,
+    speed := 10
+}
+
+player := setmetatable(
+    {
+        name := "Player"
+    },
+    {
+        __index := defaults
+    }
+)
+
+print(
+    "player name:",
+    player.name
+)
+
+print(
+    "player hp:",
+    player.hp
+)
+
+print(
+    "player speed:",
+    player.speed
+)
+
+// 32. __NEWINDEX
+
+protected := {}
+
+protected_meta := {
+    __newindex := fnc () {
+        error("attempt to modify protected table")
+    }
+}
+
+setmetatable(
+    protected,
+    protected_meta
+)
+
+protected_ok, protected_err :=
+    pcall(fnc () {
+        protected.value =: 123
+    })
+
+print(
+    "protected write:",
+    protected_ok,
+    protected_err
+)
+
+// 33. OBJECT SYSTEM
+
+banner("OBJECT SYSTEM")
+
+Entity := {}
+Entity.__index =: Entity
+
+fnc Entity:new (name, hp) {
+    retrn setmetatable(
+        {
+            name := name,
+            hp := hp
+        },
+        self
+    )
+}
+
+fnc Entity:damage (amount) {
+    self.hp =: math.max(
+        0,
+        self.hp - amount
+    )
+}
+
+fnc Entity:is_alive () {
+    retrn self.hp > 0
+}
+
+fnc Entity:__tostring () {
+    retrn string.format(
+        "%s [HP=%d]",
+        self.name,
+        self.hp
+    )
+}
+
+player2 :=
+    Entity:new("Alex", 100)
+
+player2:damage(25)
+
+print(player2)
+
+print(
+    "alive:",
+    player2:is_alive()
+)
+
+// 34. VARARG FUNCTIONS
+
+banner("VARARGS")
+
+fnc sum (...) {
+    total := 0
+
+    for i := 1 to select("#", ...) {
+        total =: total + select(i, ...)
+    }
+
+    retrn total
+}
+
+print(
+    "sum:",
+    sum(1, 2, 3, 4, 5)
+)
+
+// 35. MULTIPLE RETURNS
+
+fnc stats (...) {
+    n := select("#", ...)
+    total := sum(...)
+
+    retrn n, total, total / n
+}
+
+cnt, total, average :=
+    stats(10, 20, 30, 40)
+
+print(
+    "count:",
+    cnt
+)
+
+print(
+    "total:",
+    total
+)
+
+print(
+    "average:",
+    average
+)
+
+// 36. ERROR LEVELS
+
+fnc deep_error () {
+    error(
+        "Something exploded",
+        2
+    )
+}
+
+success, message :=
+    pcall(deep_error)
+
+print(
+    "error handled:",
+    success,
+    message
+)
+
+// 37. FINAL SYSTEM
+
+banner("MINI TASK SYSTEM")
+
+TaskSystem := {}
+TaskSystem.__index =: TaskSystem
+
+fnc TaskSystem.new () {
+    retrn setmetatable(
+        {
+            tasks := {},
+            completed := 0
+        },
+        TaskSystem
+    )
+}
+
+fnc TaskSystem:add (name, callback) {
+    table.insert(
+        self.tasks,
+        {
+            name := name,
+            callback := callback,
+            status := "pending"
+        }
+    )
+}
+
+fnc TaskSystem:run () {
+    for _, task in ipairs(self.tasks) {
+
+        print(
+            "\nRunning:",
+            task.name
+        )
+
+        ok, result :=
+            xpcall(
+                task.callback,
+                fnc (err) {
+                    retrn debug.traceback(
+                        tostring(err)
+                    )
+                }
+            )
+
+        if ok {
+            task.status =: "done"
+            self.completed =:
+                self.completed + 1
+
+            print(
+                "Result:",
+                tostring(result)
+            )
+
+        } else {
+            task.status =: "failed"
+
+            print(
+                "FAILED:"
+            )
+
+            print(result)
+        }
+    }
+}
+
+system :=
+    TaskSystem.new()
+
+system:add(
+    "Math",
+    fnc () {
+        retrn math.sqrt(144)
+    }
+)
+
+system:add(
+    "String",
+    fnc () {
+        retrn string.upper("lua 5.4")
+    }
+)
+
+system:add(
+    "Coroutine",
+    fnc () {
+
+        co := coroutine.create(
+            fnc () {
+                coroutine.yield("A")
+                coroutine.yield("B")
+                retrn "C"
+            }
+        )
+
+        result := {}
+
+        while coroutine.status(co)
+            != "dead"
+        {
+
+            ok, value :=
+                coroutine.resume(co)
+
+            if ok {
+                table.insert(
+                    result,
+                    value
+                )
+            }
+        }
+
+        retrn table.concat(
+            result,
+            ","
+        )
+    }
+)
+
+system:add(
+    "Vector",
+    fnc () {
+        a := Vector.new(3, 4)
+
+        retrn #a
+    }
+)
+
+system:add(
+    "Intentional error",
+    fnc () {
+        error(
+            "This task intentionally failed"
+        )
+    }
+)
+
+system:run()
+
+// 38. CLEANUP
+
+os.remove(filename)
+os.remove(dynamic_filename)
+os.remove("lua_dofile.tmp")
+
+banner("DONE")
+
+print('Lua 5.4 standard-library demonstration finished.
+
+The program intentionally exercised:
+    global functions
+    table
+    string
+    math
+    utf8
+    coroutine
+    io
+    os
+    package
+    load/loadfile/dofile
+    pcall/xpcall
+    debug
+    metatables
+    iterators
+    closures
+    varargs
+    garbage collection
+    dynamic environments
+')
+
+print("Lua version:", _VERSION)

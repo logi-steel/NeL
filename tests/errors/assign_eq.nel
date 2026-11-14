@@ -1,0 +1,3 @@
+// expect: `=` compares values in NeL
+hp := 1
+hp = 2

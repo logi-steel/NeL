@@ -1,0 +1,59 @@
+/* NeL demo: a tiny fight between the player and some enemies */
+
+gbl VERSION := "0.1"
+println::("NeL {VERSION} demo")
+
+Enemy := {}
+Enemy.__index =: Enemy
+
+fnc Enemy.new (string? name, num? hp) {
+    retrn setmetatable({ name := name, hp := hp }, Enemy)
+}
+
+fnc Enemy:hit (num? dmg) {
+    self.hp =: self.hp - dmg
+    if self.hp <= 0 {
+        println::("{self.name} is down")
+        retrn true
+    }
+    retrn false
+}
+
+enemies := {
+    Enemy.new("rat", 3),
+    Enemy.new("guard", 10),
+    Enemy.new("drone", 5),
+}
+
+player := { name := "alex", dmg := 4, bag := { "knife", "phone" } }
+
+// count from 1 to 3, `to` includes the end
+for round := 1 to 3 {
+    println::("-- round {round} --")
+    for e in enemies {
+        if e.hp <= 0 { continue }   // skip the dead ones
+        e:hit(player.dmg)
+    }
+}
+
+// fields of a table, list part first
+for i, item in player.bag {
+    println::("{i}: {item}")
+}
+
+alive := 0
+for e in enemies {
+    if e.hp > 0 { alive =: alive + 1 }
+}
+println::('raw string, no {interpolation} here')
+println::("alive: {alive}, damage x2: {player.dmg * 2}")
+
+repeat 2 { println::("beep") }
+
+n := 10
+while true {
+    n =: n - 3
+    if n < 0 { break }
+    else if n = 4 { println::("n is four") }
+}
+println::("n ended at {n}")

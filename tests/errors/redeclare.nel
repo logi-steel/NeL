@@ -1,0 +1,3 @@
+// expect: `hp` already exists in this block
+hp := 1
+hp := 2

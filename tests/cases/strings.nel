@@ -1,0 +1,12 @@
+// escapes and both kinds of strings
+println::("tab:\t|")
+println::("quote: \" and braces: \{ \}")
+println::("hex: \x41\x42 dec: \67 unicode: \u{263A}")
+println::('raw: \n stays, {no} interpolation, it\'s fine, back\\slash')
+name := "NeL"
+println::("nested: {"<" .. name .. ">"} and math: {1 + 2 * 3}")
+println::("two
+lines")
+s := "{#name} chars"
+println::(s)
+println::(("x"):rep(3))

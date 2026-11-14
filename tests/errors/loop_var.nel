@@ -1,0 +1,2 @@
+// expect: is a loop variable
+for i := 1 to 2 { i =: 3 }

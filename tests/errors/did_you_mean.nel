@@ -1,0 +1,3 @@
+// expect: did you mean `hp`?
+hp := 1
+hpp =: 2

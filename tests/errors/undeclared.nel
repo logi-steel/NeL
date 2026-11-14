@@ -1,0 +1,3 @@
+// expect: `hpp` doesn't exist
+hp := 1
+hpp =: 2

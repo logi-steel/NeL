@@ -1,0 +1,9 @@
+tab:	|
+quote: " and braces: { }
+hex: AB dec: C unicode: ☺
+raw: \n stays, {no} interpolation, it's fine, back\slash
+nested: <NeL> and math: 7
+two
+lines
+3 chars
+xxx

@@ -1,0 +1,2 @@
+// expect: `step 0` would loop forever
+for i := 1 to 2 step 0 { }

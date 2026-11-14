@@ -1,0 +1,2 @@
+// expect: NeL uses braces
+if x then end

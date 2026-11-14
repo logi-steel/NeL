@@ -1,0 +1,3 @@
+// expect: argument `a` of `f` must be num?
+fnc f (num? a) { }
+f("x")

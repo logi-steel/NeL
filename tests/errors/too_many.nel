@@ -1,0 +1,3 @@
+// expect: `f` takes 1 argument, but 2 were given
+fnc f (a) { }
+f(1, 2)

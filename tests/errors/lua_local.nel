@@ -1,0 +1,2 @@
+// expect: `local` is Lua, not NeL
+local x = 1

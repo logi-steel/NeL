@@ -1,0 +1,2 @@
+// expect: `=` compares values, it doesn't set a field
+t := { hp = 1 }

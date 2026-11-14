@@ -1,0 +1,3 @@
+// expect: `hp` holds num?, it can't take string?
+hp := 1
+hp =: "x"
